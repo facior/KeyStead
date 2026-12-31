@@ -1,0 +1,14 @@
+{
+  "type": "keystead-org-recovery-key",
+  "version": 1,
+  "key_id": "1D5E-C210-0C39-5B5F",
+  "public": "ksrec1:sZgvOphDSI6hCbW0WJjlpqERKpnBOMyngi+q1LgxITw=",
+  "kdf": {
+    "t": 2,
+    "m": 19456,
+    "p": 1,
+    "salt": "UZqrEOviIHEnRpyBrVAjujR77oGDZtjK2lCeLqaAL/g="
+  },
+  "nonce": "6pWPWFfh2XxGhTQU",
+  "private": "nxAxTYsT6+APD7WY30a8yBrXuDvrlNZKdbSFU8fmDGSIy4eWcfVNNsH3rKTzJSLH"
+}

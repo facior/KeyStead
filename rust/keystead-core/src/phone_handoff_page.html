@@ -1,0 +1,39 @@
+<!doctype html><html lang="__LANG__"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>KeyStead</title><style>
+body{margin:0;font:17px/1.5 system-ui,sans-serif;background:#0f172a;color:#e2e8f0;display:flex;min-height:100vh;
+align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
+main{width:100%;max-width:460px;background:#1e293b;border-radius:14px;padding:22px}
+h1{font-size:20px;margin:0 0 12px} .p{font:24px/1.4 Consolas,monospace;background:#0f172a;padding:14px;border-radius:10px;
+word-break:break-all;user-select:all;margin:10px 0} button{width:100%;padding:12px;border:0;border-radius:10px;
+background:#4f46e5;color:#fff;font-size:17px} .m{color:#94a3b8;font-size:14px} .e{color:#f43f5e}
+</style></head><body><main><h1>🔐 KeyStead</h1><div id="out" class="m">…</div></main><script>
+(function(){
+var T=__TEXTS__,out=document.getElementById("out");
+function b64(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";var b=atob(s),a=new Uint8Array(b.length);
+for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
+function r(v,c){return (v<<c)|(v>>>(32-c))}
+function block(k,n,ctr){var s=[0x61707865,0x3320646e,0x79622d32,0x6b206574],i;var dv=new DataView(k.buffer,k.byteOffset,32);
+for(i=0;i<8;i++)s.push(dv.getUint32(i*4,true));s.push(ctr>>>0);var nv=new DataView(n.buffer,n.byteOffset,12);
+for(i=0;i<3;i++)s.push(nv.getUint32(i*4,true));var x=s.slice();
+function q(a,b,c,d){x[a]=(x[a]+x[b])|0;x[d]=r(x[d]^x[a],16);x[c]=(x[c]+x[d])|0;x[b]=r(x[b]^x[c],12);
+x[a]=(x[a]+x[b])|0;x[d]=r(x[d]^x[a],8);x[c]=(x[c]+x[d])|0;x[b]=r(x[b]^x[c],7)}
+for(i=0;i<10;i++){q(0,4,8,12);q(1,5,9,13);q(2,6,10,14);q(3,7,11,15);q(0,5,10,15);q(1,6,11,12);q(2,7,8,13);q(3,4,9,14)}
+var o=new Uint8Array(64),ov=new DataView(o.buffer);for(i=0;i<16;i++)ov.setUint32(i*4,(x[i]+s[i])|0,true);return o}
+function chacha(k,n,d){var o=new Uint8Array(d.length);for(var p=0,c=0;p<d.length;p+=64,c++){var ks=block(k,n,c);
+for(var j=0;j<64&&p+j<d.length;j++)o[p+j]=d[p+j]^ks[j]}return o}
+function fail(t){out.className="e";out.textContent=t}
+var key;try{key=b64(location.hash.slice(1))}catch(e){}
+history.replaceState(null,"",location.pathname);
+if(!key||key.length!==32){fail(T.incomplete);return}
+fetch(location.pathname+"/data",{cache:"no-store"}).then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(d){
+var plain=chacha(key,b64(d.n),b64(d.c)),data=JSON.parse(new TextDecoder().decode(plain));if(data.m!=="KS1")throw 0;
+out.className="";out.innerHTML="";var h=document.createElement("div");h.className="m";h.textContent=data.t;
+var p=document.createElement("div");p.className="p";p.textContent=data.p;var b=document.createElement("button");
+b.textContent=T.copy;b.onclick=function(){var ok=false;try{navigator.clipboard.writeText(data.p);ok=true}catch(e){}
+if(!ok){var s=window.getSelection(),g=document.createRange();g.selectNodeContents(p);s.removeAllRanges();s.addRange(g);
+try{document.execCommand("copy")}catch(e){}}b.textContent=T.copied};
+var n=document.createElement("p");n.className="m";n.textContent=T.note;
+out.append(h,p,b,n)}).catch(function(){fail(T.gone)});
+})();
+</script></body></html>

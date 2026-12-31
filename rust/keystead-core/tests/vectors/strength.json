@@ -1,0 +1,282 @@
+[
+ {
+  "password": "",
+  "score": 0,
+  "entropy": 0.0,
+  "feedback_count": 1,
+  "master_ok": false
+ },
+ {
+  "password": "a",
+  "score": 0,
+  "entropy": 4.7,
+  "feedback_count": 1,
+  "master_ok": false
+ },
+ {
+  "password": "password",
+  "score": 0,
+  "entropy": 9.1,
+  "feedback_count": 2,
+  "master_ok": false
+ },
+ {
+  "password": "P@ssw0rd",
+  "score": 0,
+  "entropy": 10.8,
+  "feedback_count": 2,
+  "master_ok": false
+ },
+ {
+  "password": "Password1!",
+  "score": 0,
+  "entropy": 23.3,
+  "feedback_count": 2,
+  "master_ok": false
+ },
+ {
+  "password": "haslo123",
+  "score": 0,
+  "entropy": 14.4,
+  "feedback_count": 3,
+  "master_ok": false
+ },
+ {
+  "password": "qwerty",
+  "score": 0,
+  "entropy": 8.2,
+  "feedback_count": 3,
+  "master_ok": false
+ },
+ {
+  "password": "zaq12wsx",
+  "score": 0,
+  "entropy": 8.4,
+  "feedback_count": 2,
+  "master_ok": false
+ },
+ {
+  "password": "abcdefgh",
+  "score": 0,
+  "entropy": 7.0,
+  "feedback_count": 2,
+  "master_ok": false
+ },
+ {
+  "password": "12345678",
+  "score": 0,
+  "entropy": 7.0,
+  "feedback_count": 2,
+  "master_ok": false
+ },
+ {
+  "password": "aaaaaaaa",
+  "score": 0,
+  "entropy": 7.9,
+  "feedback_count": 2,
+  "master_ok": false
+ },
+ {
+  "password": "abcabcabc",
+  "score": 0,
+  "entropy": 16.1,
+  "feedback_count": 2,
+  "master_ok": false
+ },
+ {
+  "password": "Kochanie2019",
+  "score": 0,
+  "entropy": 16.0,
+  "feedback_count": 3,
+  "master_ok": false
+ },
+ {
+  "password": "correct-horse-battery-staple",
+  "score": 4,
+  "entropy": 87.8,
+  "feedback_count": 0,
+  "master_ok": true
+ },
+ {
+  "password": "Abacus-Dolphin-Zebra7-Mango-Tulip",
+  "score": 3,
+  "entropy": 67.9,
+  "feedback_count": 0,
+  "master_ok": true
+ },
+ {
+  "password": "tr0ub4dor&3",
+  "score": 3,
+  "entropy": 67.2,
+  "feedback_count": 0,
+  "master_ok": false
+ },
+ {
+  "password": "Xk9#mQ2$vL7!pR4@",
+  "score": 4,
+  "entropy": 105.1,
+  "feedback_count": 0,
+  "master_ok": true
+ },
+ {
+  "password": "Zażółć gęślą jaźń",
+  "score": 4,
+  "entropy": 120.3,
+  "feedback_count": 0,
+  "master_ok": true
+ },
+ {
+  "password": "1qaz2wsx3edc",
+  "score": 0,
+  "entropy": 18.6,
+  "feedback_count": 3,
+  "master_ok": false
+ },
+ {
+  "password": "iloveyou2020!",
+  "score": 0,
+  "entropy": 21.9,
+  "feedback_count": 4,
+  "master_ok": false
+ },
+ {
+  "password": "dragon dragon dragon",
+  "score": 1,
+  "entropy": 35.0,
+  "feedback_count": 2,
+  "master_ok": false
+ },
+ {
+  "password": "Sunshine1987",
+  "score": 0,
+  "entropy": 16.4,
+  "feedback_count": 4,
+  "master_ok": false
+ },
+ {
+  "password": "mateusz1990",
+  "score": 0,
+  "entropy": 15.0,
+  "feedback_count": 3,
+  "master_ok": false
+ },
+ {
+  "password": "xyzxyzxyz123",
+  "score": 0,
+  "entropy": 12.8,
+  "feedback_count": 2,
+  "master_ok": false
+ },
+ {
+  "password": "aB3$aB3$aB3$",
+  "score": 1,
+  "entropy": 28.3,
+  "feedback_count": 2,
+  "master_ok": false
+ },
+ {
+  "password": "letmeinletmein",
+  "score": 0,
+  "entropy": 16.0,
+  "feedback_count": 2,
+  "master_ok": false
+ },
+ {
+  "password": "q1w2e3r4t5y6",
+  "score": 3,
+  "entropy": 62.0,
+  "feedback_count": 0,
+  "master_ok": true
+ },
+ {
+  "password": "Admin!Admin!",
+  "score": 1,
+  "entropy": 30.8,
+  "feedback_count": 3,
+  "master_ok": false
+ },
+ {
+  "password": "Robot-Lamp-Cake",
+  "score": 4,
+  "entropy": 85.4,
+  "feedback_count": 0,
+  "master_ok": true
+ },
+ {
+  "password": "9fJ!kd83_Lq0-ZZ",
+  "score": 4,
+  "entropy": 98.5,
+  "feedback_count": 0,
+  "master_ok": true
+ },
+ {
+  "password": "ŁódźKraków2024",
+  "score": 3,
+  "entropy": 74.7,
+  "feedback_count": 1,
+  "master_ok": true
+ },
+ {
+  "password": "asdfghjkl;'",
+  "score": 0,
+  "entropy": 18.9,
+  "feedback_count": 2,
+  "master_ok": false
+ },
+ {
+  "password": "passwordpassword",
+  "score": 0,
+  "entropy": 16.8,
+  "feedback_count": 2,
+  "master_ok": false
+ },
+ {
+  "password": "MyDogIsCalledRex2015",
+  "score": 4,
+  "entropy": 101.9,
+  "feedback_count": 1,
+  "master_ok": true
+ },
+ {
+  "password": "     ",
+  "score": 0,
+  "entropy": 7.6,
+  "feedback_count": 2,
+  "master_ok": false
+ },
+ {
+  "password": "1111aaaa2222",
+  "score": 0,
+  "entropy": 18.3,
+  "feedback_count": 2,
+  "master_ok": false
+ },
+ {
+  "password": "Abcd1234!",
+  "score": 0,
+  "entropy": 18.6,
+  "feedback_count": 2,
+  "master_ok": false
+ },
+ {
+  "password": "Haslo!Haslo!Haslo!",
+  "score": 1,
+  "entropy": 43.3,
+  "feedback_count": 2,
+  "master_ok": false
+ },
+ {
+  "password": "trustno1",
+  "score": 0,
+  "entropy": 8.4,
+  "feedback_count": 2,
+  "master_ok": false
+ },
+ {
+  "password": "batman1939",
+  "score": 0,
+  "entropy": 15.0,
+  "feedback_count": 3,
+  "master_ok": false
+ }
+]

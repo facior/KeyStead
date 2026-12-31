@@ -1,0 +1,48 @@
+[package]
+name = "keystead-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "KeyStead: formaty sejfu, kryptografia i model danych (zgodne bajt w bajt z aplikacją 2.x)"
+
+[dependencies]
+argon2.workspace = true
+aes-gcm.workspace = true
+x25519-dalek.workspace = true
+hkdf.workspace = true
+sha2.workspace = true
+hmac.workspace = true
+base64.workspace = true
+serde_json.workspace = true
+rand.workspace = true
+uuid.workspace = true
+chrono.workspace = true
+zeroize.workspace = true
+thiserror.workspace = true
+indexmap.workspace = true
+fancy-regex.workspace = true
+sha1.workspace = true
+qrcode = { version = "0.14", default-features = false }
+rqrr = { version = "0.11.0", default-features = false }
+image = { version = "0.25.10", default-features = false, features = ["png", "jpeg", "bmp", "gif", "webp", "ico"] }
+pbkdf2 = { version = "0.12", default-features = false, features = ["hmac"] }
+chacha20 = "0.9"
+rsa = { version = "0.9", features = ["sha2"] }
+ed25519-dalek = { version = "2", features = ["pkcs8", "rand_core"] }
+bcrypt-pbkdf = "0.10"
+aes = "0.8"
+ctr = "0.9"
+cbc = "0.1"
+md-5 = "0.10"
+pkcs8 = { version = "0.10", features = ["encryption", "std"] }
+pkcs5 = { version = "0.7", features = ["sha1-insecure", "3des"] }
+p256 = { version = "0.13", features = ["ecdsa", "pkcs8"] }
+p384 = { version = "0.13", features = ["ecdsa", "pkcs8"] }
+p521 = { version = "0.13", features = ["ecdsa", "pkcs8"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys.workspace = true
+
+[features]
+# Narzędzia testowe (klucze i podpisy z ssh-keygen) dla testów innych pakietów.
+test-util = []

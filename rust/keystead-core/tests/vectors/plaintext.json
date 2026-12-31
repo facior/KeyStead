@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "revision": 7,
+  "name": "Sejf testowy",
+  "categories": [
+    "Loginy",
+    "Karty płatnicze",
+    "Bezpieczne notatki",
+    "Serwery / Wi-Fi",
+    "Tożsamości"
+  ],
+  "settings": {
+    "auto_lock_minutes": 10,
+    "clipboard_clear_seconds": 30,
+    "theme": "dark",
+    "auto_backup_on_save": true,
+    "backup_destinations": {
+      "local": {
+        "folder_path": "",
+        "max_backups": 15
+      },
+      "webdav": {
+        "enabled": false,
+        "url": "",
+        "username": "",
+        "password": "",
+        "remote_folder": "KeyStead-Backups"
+      },
+      "google_drive": {
+        "enabled": false,
+        "folder_path": "",
+        "oauth": {}
+      },
+      "onedrive": {
+        "enabled": false,
+        "folder_path": "",
+        "oauth": {}
+      },
+      "dropbox": {
+        "enabled": false,
+        "folder_path": "",
+        "oauth": {},
+        "remote_path": "/KeyStead-Backups"
+      }
+    },
+    "custom_future_key": {
+      "nested": [
+        1,
+        2,
+        3
+      ]
+    }
+  },
+  "entries": [
+    {
+      "id": "11111111-1111-1111-1111-111111111111",
+      "title": "Poczta – Gmail",
+      "category": "Loginy",
+      "username": "jan@example.com",
+      "password": "pa$$wörd",
+      "url": "https://mail.google.com",
+      "totp_secret": "JBSWY3DPEHPK3PXP",
+      "notes": "linia 1\nlinia 2",
+      "tags": [
+        "praca",
+        "mail"
+      ],
+      "custom_fields": {
+        "PIN": "1234"
+      },
+      "favorite": true,
+      "created_at": "2026-01-01T10:00:00+00:00",
+      "updated_at": "2026-02-01T10:00:00+00:00",
+      "password_history": [
+        {
+          "password": "old",
+          "archived_at": "2026-01-15T00:00:00+00:00"
+        }
+      ],
+      "attachments": [
+        {
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "name": "skan.pdf",
+          "size": 1234,
+          "key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+          "added_at": "2026-01-02T00:00:00+00:00"
+        }
+      ]
+    }
+  ],
+  "trash": [
+    {
+      "id": "22222222-2222-2222-2222-222222222222",
+      "title": "Stary wpis",
+      "category": "Loginy",
+      "username": "",
+      "password": "",
+      "url": "",
+      "totp_secret": "",
+      "notes": "",
+      "tags": [],
+      "custom_fields": {},
+      "favorite": false,
+      "created_at": "2025-01-01T00:00:00+00:00",
+      "updated_at": "2025-01-01T00:00:00+00:00",
+      "password_history": [],
+      "attachments": []
+    }
+  ]
+}
