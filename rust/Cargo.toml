@@ -1,0 +1,40 @@
+[workspace]
+resolver = "2"
+members = ["keystead-core", "keystead-sync", "keystead-import", "keystead-app"]
+
+[workspace.package]
+version = "3.0.0-alpha.1"
+edition = "2021"
+license = "Proprietary"
+
+[workspace.dependencies]
+argon2 = "0.5"
+aes-gcm = "0.10"
+x25519-dalek = { version = "2", features = ["static_secrets"] }
+hkdf = "0.12"
+sha2 = "0.10"
+hmac = "0.12"
+sha1 = { version = "0.10", features = ["oid"] }
+base64 = "0.22"
+serde_json = { version = "1", features = ["preserve_order"] }
+rand = "0.8"
+uuid = { version = "1", features = ["v4"] }
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+zeroize = "1"
+fancy-regex = "0.14"
+thiserror = "2"
+indexmap = { version = "2", features = ["serde"] }
+
+# Wydanie: mniejszy i szybszy program (bez symboli debugowania)
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
+
+# Argon2 w trybie debug jest bardzo wolny – zależności zawsze optymalizowane
+[profile.dev.package."*"]
+opt-level = 3
+
+[workspace.dependencies.windows-sys]
+version = "0.59"
+features = ["Win32_Foundation", "Win32_Security", "Win32_Security_Cryptography", "Win32_System_Memory", "Win32_Devices_HumanInterfaceDevice", "Win32_Devices_DeviceAndDriverInstallation", "Win32_Storage_FileSystem", "Win32_Globalization"]

@@ -1,0 +1,912 @@
+[
+ {
+  "file": "bitwarden.json",
+  "password": null,
+  "keyfile": null,
+  "detected": "Bitwarden (JSON / CSV)",
+  "format": "Bitwarden (JSON / CSV)",
+  "success": true,
+  "errors": [],
+  "items": [
+   {
+    "title": "Konto Slack",
+    "category": "Praca",
+    "username": "jan@firma.pl",
+    "password": "SlackPassword123!",
+    "url": "https://slack.com",
+    "totp_secret": "JBSWY3DPEHPK3PXP",
+    "notes": "Notatka\nfirmowa",
+    "tags": [],
+    "custom_fields": [
+     [
+      "PIN",
+      "1234"
+     ],
+     [
+      "Flaga",
+      "True"
+     ],
+     [
+      "Liczba",
+      "42"
+     ]
+    ],
+    "favorite": true
+   },
+   {
+    "title": "Karta Firmowa",
+    "category": "Karty płatnicze",
+    "username": "",
+    "password": "",
+    "url": "",
+    "totp_secret": "",
+    "notes": "",
+    "tags": [],
+    "custom_fields": [
+     [
+      "Właściciel karty",
+      "Jan Kowalski"
+     ],
+     [
+      "Numer karty",
+      "4111111111111111"
+     ],
+     [
+      "Ważność",
+      "12/2028"
+     ],
+     [
+      "CVV/CVC",
+      "123"
+     ]
+    ],
+    "favorite": false
+   },
+   {
+    "title": "Notatka",
+    "category": "Bezpieczne notatki",
+    "username": "",
+    "password": "",
+    "url": "",
+    "totp_secret": "",
+    "notes": "tajne",
+    "tags": [],
+    "custom_fields": [],
+    "favorite": false
+   },
+   {
+    "title": "Dowód",
+    "category": "Tożsamości",
+    "username": "",
+    "password": "",
+    "url": "",
+    "totp_secret": "",
+    "notes": "",
+    "tags": [],
+    "custom_fields": [],
+    "favorite": false
+   },
+   {
+    "title": "example.org",
+    "category": "Loginy",
+    "username": "",
+    "password": "",
+    "url": "https://www.example.org/login",
+    "totp_secret": "HXDMVJECJJWSRB3HWIZR4IFUGFTMXBOZ",
+    "notes": "",
+    "tags": [],
+    "custom_fields": [],
+    "favorite": false
+   },
+   {
+    "title": "Bez nazwy",
+    "category": "Praca",
+    "username": "",
+    "password": "",
+    "url": "",
+    "totp_secret": "",
+    "notes": "",
+    "tags": [],
+    "custom_fields": [],
+    "favorite": false
+   }
+  ]
+ },
+ {
+  "file": "bitwarden.csv",
+  "password": null,
+  "keyfile": null,
+  "detected": "Bitwarden (JSON / CSV)",
+  "format": "Bitwarden (JSON / CSV)",
+  "success": true,
+  "errors": [],
+  "items": [
+   {
+    "title": "GitHub",
+    "category": "Osobiste",
+    "username": "octocat",
+    "password": "Secr3tToken!",
+    "url": "https://github.com",
+    "totp_secret": "HXDMVJECJJWSRB3HWIZR4IFUGFTMXBOZ",
+    "notes": "Moje\nrepozytoria",
+    "tags": [],
+    "custom_fields": [],
+    "favorite": true
+   },
+   {
+    "title": "onet.pl",
+    "category": "Loginy",
+    "username": "onet.pl",
+    "password": " jan",
+    "url": "https://www.onet.pl",
+    "totp_secret": "HASLO",
+    "notes": "",
+    "tags": [],
+    "custom_fields": [],
+    "favorite": false
+   }
+  ]
+ },
+ {
+  "file": "lastpass.csv",
+  "password": null,
+  "keyfile": null,
+  "detected": "LastPass (CSV)",
+  "format": "LastPass (CSV)",
+  "success": true,
+  "errors": [],
+  "items": [
+   {
+    "title": "Allegro",
+    "category": "Zakupy",
+    "username": "jan",
+    "password": "Pa$$",
+    "url": "https://allegro.pl",
+    "totp_secret": "",
+    "notes": "notatka, z przecinkiem",
+    "tags": [],
+    "custom_fields": [],
+    "favorite": true
+   },
+   {
+    "title": "Serwer",
+    "category": "Loginy",
+    "username": "",
+    "password": "",
+    "url": "http://sn",
+    "totp_secret": "",
+    "notes": "NoteType:Server",
+    "tags": [],
+    "custom_fields": [],
+    "favorite": false
+   }
+  ]
+ },
+ {
+  "file": "chrome.csv",
+  "password": null,
+  "keyfile": null,
+  "detected": "Przeglądarki (Chrome / Edge / Firefox CSV)",
+  "format": "Przeglądarki (Chrome / Edge / Firefox CSV)",
+  "success": true,
+  "errors": [],
+  "items": [
+   {
+    "title": "example.com",
+    "category": "Loginy",
+    "username": "ala",
+    "password": "makota",
+    "url": "https://example.com/",
+    "totp_secret": "",
+    "notes": "",
+    "tags": [],
+    "custom_fields": [],
+    "favorite": false
+   },
+   {
+    "title": "https://bank.pl/login",
+    "category": "Loginy",
+    "username": "bank.pl",
+    "password": " 123",
+    "url": "https://bank.pl/login",
+    "totp_secret": "",
+    "notes": "",
+    "tags": [],
+    "custom_fields": [],
+    "favorite": false
+   }
+  ]
+ },
+ {
+  "file": "firefox.csv",
+  "password": null,
+  "keyfile": null,
+  "detected": "Przeglądarki (Chrome / Edge / Firefox CSV)",
+  "format": "Przeglądarki (Chrome / Edge / Firefox CSV)",
+  "success": true,
+  "errors": [],
+  "items": [
+   {
+    "title": "https://accounts.google.com",
+    "category": "Loginy",
+    "username": "jan@gmail.com",
+    "password": "g00gle",
+    "url": "https://accounts.google.com",
+    "totp_secret": "",
+    "notes": "",
+    "tags": [],
+    "custom_fields": [],
+    "favorite": false
+   }
+  ]
+ },
+ {
+  "file": "onepassword.csv",
+  "password": null,
+  "keyfile": null,
+  "detected": "1Password (.1pux / CSV)",
+  "format": "1Password (.1pux / CSV)",
+  "success": true,
+  "errors": [],
+  "items": [
+   {
+    "title": "Poczta",
+    "category": "Login",
+    "username": "jan",
+    "password": "pw1",
+    "url": "https://poczta.pl",
+    "totp_secret": "JBSWY3DPEHPK3PXP",
+    "notes": "n",
+    "tags": [],
+    "custom_fields": [],
+    "favorite": false
+   },
+   {
+    "title": "Bez",
+    "category": "Loginy",
+    "username": "",
+    "password": "",
+    "url": "",
+    "totp_secret": "",
+    "notes": "",
+    "tags": [],
+    "custom_fields": [],
+    "favorite": false
+   }
+  ]
+ },
+ {
+  "file": "keepass.xml",
+  "password": null,
+  "keyfile": null,
+  "detected": "KeePass (.kdbx / XML / CSV)",
+  "format": "KeePass (.kdbx / XML / CSV)",
+  "success": true,
+  "errors": [],
+  "items": [
+   {
+    "title": "Serwer",
+    "category": "Loginy",
+    "username": "root",
+    "password": "tajne",
+    "url": "ssh://srv",
+    "totp_secret": "JBSWY3DPEHPK3PXP",
+    "notes": "",
+    "tags": [],
+    "custom_fields": [
+     [
+      "Port",
+      "22"
+     ],
+     [
+      "Puste",
+      ""
+     ]
+    ],
+    "favorite": false
+   },
+   {
+    "title": "Drugi",
+    "category": "Loginy",
+    "username": "",
+    "password": "",
+    "url": "",
+    "totp_secret": "JBSWY3DP",
+    "notes": "",
+    "tags": [],
+    "custom_fields": [],
+    "favorite": false
+   }
+  ]
+ },
+ {
+  "file": "keepass.csv",
+  "password": null,
+  "keyfile": null,
+  "detected": "KeePass (.kdbx / XML / CSV)",
+  "format": "KeePass (.kdbx / XML / CSV)",
+  "success": true,
+  "errors": [],
+  "items": [
+   {
+    "title": "Poczta",
+    "category": "Loginy",
+    "username": "jan",
+    "password": "x",
+    "url": "https://poczta.pl",
+    "totp_secret": "",
+    "notes": "uwagi",
+    "tags": [],
+    "custom_fields": [],
+    "favorite": false
+   }
+  ]
+ },
+ {
+  "file": "export.1pux",
+  "password": null,
+  "keyfile": null,
+  "detected": "1Password (.1pux / CSV)",
+  "format": "1Password (.1pux / CSV)",
+  "success": true,
+  "errors": [],
+  "items": [
+   {
+    "title": "Allegro",
+    "category": "Loginy",
+    "username": "jan",
+    "password": "pw",
+    "url": "https://allegro.pl",
+    "totp_secret": "JBSWY3DPEHPK3PXP",
+    "notes": "n",
+    "tags": [
+     "zakupy"
+    ],
+    "custom_fields": [
+     [
+      "remember",
+      "✓"
+     ],
+     [
+      "PIN",
+      "1234"
+     ],
+     [
+      "Adres",
+      "Długa 1, Gdańsk"
+     ]
+    ],
+    "favorite": false
+   },
+   {
+    "title": "Visa",
+    "category": "Karty płatnicze",
+    "username": "",
+    "password": "x",
+    "url": "",
+    "totp_secret": "",
+    "notes": "",
+    "tags": [],
+    "custom_fields": [
+     [
+      "ccnum",
+      "4111"
+     ]
+    ],
+    "favorite": false
+   },
+   {
+    "title": "Stary",
+    "category": "Loginy",
+    "username": "u",
+    "password": "",
+    "url": "",
+    "totp_secret": "",
+    "notes": "",
+    "tags": [],
+    "custom_fields": [],
+    "favorite": false
+   }
+  ]
+ },
+ {
+  "file": "test_db_with_password.kdbx",
+  "password": "demopass",
+  "keyfile": null,
+  "detected": "KeePass (.kdbx / XML / CSV)",
+  "format": "KeePass (.kdbx / XML / CSV)",
+  "success": true,
+  "errors": [],
+  "items": [
+   {
+    "title": "Sample Entry",
+    "category": "Loginy",
+    "username": "User Name",
+    "password": "Password",
+    "url": "http://keepass.info/",
+    "totp_secret": "",
+    "notes": "Notes",
+    "tags": [],
+    "custom_fields": [
+     [
+      "custom attribute",
+      "data for custom attribute"
+     ]
+    ],
+    "favorite": false
+   },
+   {
+    "title": "Bez tytułu",
+    "category": "Loginy",
+    "username": "",
+    "password": "",
+    "url": "",
+    "totp_secret": "",
+    "notes": "This entry has an empty title, username, and password",
+    "tags": [],
+    "custom_fields": [],
+    "favorite": false
+   },
+   {
+    "title": "Sample Entry #2",
+    "category": "General",
+    "username": "Michael321",
+    "password": "12345",
+    "url": "http://keepass.info/help/kb/testform.html",
+    "totp_secret": "",
+    "notes": "",
+    "tags": [],
+    "custom_fields": [],
+    "favorite": false
+   },
+   {
+    "title": "Sample Entry #3",
+    "category": "General",
+    "username": "Michael3210",
+    "password": "12345",
+    "url": "http://keepass.info/help/kb/testform.html",
+    "totp_secret": "",
+    "notes": "",
+    "tags": [],
+    "custom_fields": [],
+    "favorite": false
+   },
+   {
+    "title": "test entry",
+    "category": "Subgroup",
+    "username": "jdoe",
+    "password": "nWuu5AtqsxqNhnYgLwoB",
+    "url": "",
+    "totp_secret": "",
+    "notes": "",
+    "tags": [],
+    "custom_fields": [],
+    "favorite": false
+   },
+   {
+    "title": "asdf",
+    "category": "Internet",
+    "username": "asdf",
+    "password": "K8JexrYVUD6Av1OsWguo",
+    "url": "",
+    "totp_secret": "",
+    "notes": "",
+    "tags": [],
+    "custom_fields": [],
+    "favorite": false
+   }
+  ]
+ },
+ {
+  "file": "test_db_kdbx3_with_chacha20_protected_fields.kdbx",
+  "password": "password",
+  "keyfile": null,
+  "detected": "KeePass (.kdbx / XML / CSV)",
+  "format": "KeePass (.kdbx / XML / CSV)",
+  "success": true,
+  "errors": [],
+  "items": [
+   {
+    "title": "IntelliJ Platform DB — 7c2d7f7f-81a9-418a-8ecf-9b2687c21daa",
+    "category": "IntelliJ Platform",
+    "username": "",
+    "password": "admin",
+    "url": "",
+    "totp_secret": "",
+    "notes": "",
+    "tags": [],
+    "custom_fields": [],
+    "favorite": false
+   }
+  ]
+ },
+ {
+  "file": "test_db_kdbx4_with_password_argon2.kdbx",
+  "password": "demopass",
+  "keyfile": null,
+  "detected": "KeePass (.kdbx / XML / CSV)",
+  "format": "KeePass (.kdbx / XML / CSV)",
+  "success": true,
+  "errors": [],
+  "items": [
+   {
+    "title": "Test",
+    "category": "Loginy",
+    "username": "user",
+    "password": "pass",
+    "url": "",
+    "totp_secret": "",
+    "notes": "",
+    "tags": [],
+    "custom_fields": [],
+    "favorite": false
+   },
+   {
+    "title": "Bez tytułu",
+    "category": "Loginy",
+    "username": "",
+    "password": "",
+    "url": "",
+    "totp_secret": "",
+    "notes": "No entry title, username or password - for testing",
+    "tags": [],
+    "custom_fields": [],
+    "favorite": false
+   }
+  ]
+ },
+ {
+  "file": "test_db_kdbx4_with_password_argon2id.kdbx",
+  "password": "demopass",
+  "keyfile": null,
+  "detected": "KeePass (.kdbx / XML / CSV)",
+  "format": "KeePass (.kdbx / XML / CSV)",
+  "success": true,
+  "errors": [],
+  "items": [
+   {
+    "title": "Test",
+    "category": "Loginy",
+    "username": "user",
+    "password": "pass",
+    "url": "",
+    "totp_secret": "",
+    "notes": "",
+    "tags": [],
+    "custom_fields": [],
+    "favorite": false
+   },
+   {
+    "title": "Bez tytułu",
+    "category": "Loginy",
+    "username": "",
+    "password": "",
+    "url": "",
+    "totp_secret": "",
+    "notes": "No entry title, username or password - for testing",
+    "tags": [],
+    "custom_fields": [],
+    "favorite": false
+   }
+  ]
+ },
+ {
+  "file": "test_db_kdbx4_with_password_aes.kdbx",
+  "password": "demopass",
+  "keyfile": null,
+  "detected": "KeePass (.kdbx / XML / CSV)",
+  "format": "KeePass (.kdbx / XML / CSV)",
+  "success": true,
+  "errors": [],
+  "items": [
+   {
+    "title": "ASDF",
+    "category": "Loginy",
+    "username": "ghj",
+    "password": "klmno",
+    "url": "https://example.com",
+    "totp_secret": "",
+    "notes": "",
+    "tags": [
+     "keepass-rs",
+     "test"
+    ],
+    "custom_fields": [],
+    "favorite": false
+   }
+  ]
+ },
+ {
+  "file": "test_db_kdbx4_with_password_argon2id_chacha20.kdbx",
+  "password": "demopass",
+  "keyfile": null,
+  "detected": "KeePass (.kdbx / XML / CSV)",
+  "format": "KeePass (.kdbx / XML / CSV)",
+  "success": true,
+  "errors": [],
+  "items": [
+   {
+    "title": "test",
+    "category": "Loginy",
+    "username": "test",
+    "password": "test",
+    "url": "",
+    "totp_secret": "",
+    "notes": "",
+    "tags": [],
+    "custom_fields": [],
+    "favorite": false
+   }
+  ]
+ },
+ {
+  "file": "test_db_kdbx41_with_password_aes.kdbx",
+  "password": "demopass",
+  "keyfile": null,
+  "detected": "KeePass (.kdbx / XML / CSV)",
+  "format": "KeePass (.kdbx / XML / CSV)",
+  "success": true,
+  "errors": [],
+  "items": [
+   {
+    "title": "entry with no quality check",
+    "category": "Loginy",
+    "username": "jdoe",
+    "password": "hunter2",
+    "url": "",
+    "totp_secret": "",
+    "notes": "",
+    "tags": [],
+    "custom_fields": [],
+    "favorite": false
+   },
+   {
+    "title": "entry with named custom icon",
+    "category": "Loginy",
+    "username": "doej",
+    "password": "123123",
+    "url": "",
+    "totp_secret": "",
+    "notes": "",
+    "tags": [],
+    "custom_fields": [],
+    "favorite": false
+   },
+   {
+    "title": "entry that was moved",
+    "category": "Loginy",
+    "username": "abc",
+    "password": "123",
+    "url": "",
+    "totp_secret": "",
+    "notes": "",
+    "tags": [],
+    "custom_fields": [],
+    "favorite": false
+   },
+   {
+    "title": "entry with custom data",
+    "category": "Loginy",
+    "username": "abc",
+    "password": "123",
+    "url": "",
+    "totp_secret": "",
+    "notes": "",
+    "tags": [],
+    "custom_fields": [],
+    "favorite": false
+   }
+  ]
+ },
+ {
+  "file": "test_db_with_keyfile.kdbx",
+  "password": null,
+  "keyfile": "test_key.key",
+  "detected": "KeePass (.kdbx / XML / CSV)",
+  "format": "KeePass (.kdbx / XML / CSV)",
+  "success": true,
+  "errors": [],
+  "items": [
+   {
+    "title": "Test key",
+    "category": "Loginy",
+    "username": "jdoe",
+    "password": "1234",
+    "url": "",
+    "totp_secret": "",
+    "notes": "",
+    "tags": [],
+    "custom_fields": [],
+    "favorite": false
+   }
+  ]
+ },
+ {
+  "file": "test_db_with_keyfile_xml.kdbx",
+  "password": null,
+  "keyfile": "test_key_xml.key",
+  "detected": "KeePass (.kdbx / XML / CSV)",
+  "format": "KeePass (.kdbx / XML / CSV)",
+  "success": true,
+  "errors": [],
+  "items": [
+   {
+    "title": "Test",
+    "category": "Loginy",
+    "username": "tester",
+    "password": "testing",
+    "url": "",
+    "totp_secret": "",
+    "notes": "",
+    "tags": [],
+    "custom_fields": [],
+    "favorite": false
+   },
+   {
+    "title": "One more",
+    "category": "Loginy",
+    "username": "to",
+    "password": "test",
+    "url": "",
+    "totp_secret": "",
+    "notes": "",
+    "tags": [],
+    "custom_fields": [],
+    "favorite": false
+   },
+   {
+    "title": "Whatever",
+    "category": "Sub-Group 2 of group",
+    "username": "it",
+    "password": "is",
+    "url": "",
+    "totp_secret": "",
+    "notes": "",
+    "tags": [],
+    "custom_fields": [],
+    "favorite": false
+   },
+   {
+    "title": "Walked",
+    "category": "Sub-Group 2 of group",
+    "username": "the",
+    "password": "line",
+    "url": "",
+    "totp_secret": "",
+    "notes": "",
+    "tags": [],
+    "custom_fields": [],
+    "favorite": false
+   },
+   {
+    "title": "Here",
+    "category": "Another group",
+    "username": "we",
+    "password": "are",
+    "url": "",
+    "totp_secret": "",
+    "notes": "",
+    "tags": [],
+    "custom_fields": [],
+    "favorite": false
+   },
+   {
+    "title": "In another group",
+    "category": "Another group",
+    "username": "demouser",
+    "password": "demopassword",
+    "url": "",
+    "totp_secret": "",
+    "notes": "",
+    "tags": [],
+    "custom_fields": [],
+    "favorite": false
+   }
+  ]
+ },
+ {
+  "file": "test_db_kdbx4_with_keyfile_v2.kdbx",
+  "password": "demopass",
+  "keyfile": "test_db_kdbx4_with_keyfile_v2.keyx",
+  "detected": "KeePass (.kdbx / XML / CSV)",
+  "format": "KeePass (.kdbx / XML / CSV)",
+  "success": true,
+  "errors": [],
+  "items": [
+   {
+    "title": "secret",
+    "category": "Loginy",
+    "username": "",
+    "password": "secret",
+    "url": "",
+    "totp_secret": "",
+    "notes": "",
+    "tags": [],
+    "custom_fields": [],
+    "favorite": false
+   }
+  ]
+ },
+ {
+  "file": "test_db_kdbx4_with_totp_entry.kdbx",
+  "password": "test",
+  "keyfile": null,
+  "detected": "KeePass (.kdbx / XML / CSV)",
+  "format": "KeePass (.kdbx / XML / CSV)",
+  "success": true,
+  "errors": [],
+  "items": [
+   {
+    "title": "this entry has totp",
+    "category": "Loginy",
+    "username": "",
+    "password": "",
+    "url": "",
+    "totp_secret": "JBSWY3DPEHPK3PXP",
+    "notes": "",
+    "tags": [],
+    "custom_fields": [],
+    "favorite": false
+   }
+  ]
+ },
+ {
+  "file": "test_db_kdbx4_with_password_deleted_entry.kdbx",
+  "password": "demopass",
+  "keyfile": null,
+  "detected": "KeePass (.kdbx / XML / CSV)",
+  "format": "KeePass (.kdbx / XML / CSV)",
+  "success": true,
+  "errors": [],
+  "items": [
+   {
+    "title": "Test",
+    "category": "Loginy",
+    "username": "user",
+    "password": "pass",
+    "url": "",
+    "totp_secret": "",
+    "notes": "",
+    "tags": [],
+    "custom_fields": [],
+    "favorite": false
+   },
+   {
+    "title": "Bez tytułu",
+    "category": "Loginy",
+    "username": "",
+    "password": "",
+    "url": "",
+    "totp_secret": "",
+    "notes": "No entry title, username or password - for testing",
+    "tags": [],
+    "custom_fields": [],
+    "favorite": false
+   }
+  ]
+ },
+ {
+  "file": "test_db_kdbx4_with_password_argon2_twofish.kdbx",
+  "password": "demopass",
+  "keyfile": null,
+  "detected": "KeePass (.kdbx / XML / CSV)",
+  "format": "KeePass (.kdbx / XML / CSV)",
+  "success": false,
+  "errors": [
+   "Baza KeePass jest zaszyfrowana algorytmem Twofish, którego KeyStead nie obsługuje. Zmień w KeePass szyfrowanie na AES lub ChaCha20 (Plik → Ustawienia bazy → Zabezpieczenia) albo wyeksportuj bazę do XML."
+  ],
+  "items": []
+ },
+ {
+  "file": "test_db_kdbx4_with_password_aes.kdbx",
+  "password": "zle haslo",
+  "keyfile": null,
+  "detected": "KeePass (.kdbx / XML / CSV)",
+  "format": "KeePass (.kdbx / XML / CSV)",
+  "success": false,
+  "errors": [
+   "Błędne hasło główne lub plik klucza bazy KeePass."
+  ],
+  "items": []
+ }
+]

@@ -1,0 +1,3 @@
+url,username,password,totp,extra,name,grouping,fav
+https://allegro.pl,jan,Pa$$,,"notatka, z przecinkiem",Allegro,Zakupy,1
+http://sn,,,,NoteType:Server,Serwer,,0

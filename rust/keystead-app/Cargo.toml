@@ -1,0 +1,39 @@
+[package]
+name = "keystead-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "KeyStead Manager – aplikacja desktopowa (Tauri 2)"
+default-run = "keystead"
+
+[[bin]]
+name = "keystead"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+keystead-core = { path = "../keystead-core" }
+keystead-sync = { path = "../keystead-sync" }
+keystead-import = { path = "../keystead-import" }
+sha2.workspace = true
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json.workspace = true
+zeroize.workspace = true
+indexmap.workspace = true
+base64.workspace = true
+rand.workspace = true
+chrono.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_System_DataExchange", "Win32_System_Memory", "Win32_System_Ole", "Win32_System_StationsAndDesktops", "Win32_UI_WindowsAndMessaging", "Win32_Security", "Win32_Security_Credentials", "Win32_Security_Authorization", "Win32_System_Pipes", "Win32_Storage_FileSystem", "Win32_System_Threading", "Win32_System_LibraryLoader", "Win32_System_IO", "Win32_Graphics_Gdi", "Win32_UI_Input_KeyboardAndMouse"] }
+windows = { version = "0.62", features = ["Foundation", "Security_Credentials", "Security_Cryptography", "Storage_Streams", "Win32_Foundation", "Win32_System_Com", "Win32_System_Variant", "Win32_System_Ole", "Win32_UI_Accessibility"] }
+# Ta sama wersja co w wry (Tauri) – PrintToPdf dla karty awaryjnej.
+webview2-com = "0.39"
+
+[dev-dependencies]
+fancy-regex.workspace = true
