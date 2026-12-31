@@ -21,6 +21,9 @@ from tkinter import filedialog, messagebox
 
 from core.vault import Vault, VaultEntry
 from core.generator import generate_password, generate_passphrase, evaluate_password_strength, check_master_password
+from core.generator import (CHAR_GROUPS, LENGTH_MAX, LENGTH_MIN, WORDS_MAX, WORDS_MIN, GeneratorOptions,
+                            generate_from_options)
+from core.generator_settings import load_options, save_options
 from core.totp_service import parse_otpauth_uri, sanitize_secret
 from core.security_audit import check_password_breach_hibp, run_vault_audit, AuditReport
 from core.watchtower import CONSENT_KEY as WATCH_CONSENT_KEY
@@ -34,13 +37,14 @@ from importers import (
 from importers.base import tidy_vault, untidy_entries
 from core.i18n import LANGUAGES, N_, _, _n, current_language, save_language
 from core.version import APP_VERSION
-from ui.theme import (
+from ui.theme import (FONT_FAMILY, FONT_MONO, 
     FONT_TITLE, FONT_SUBTITLE, FONT_BODY, FONT_BODY_BOLD, FONT_CODE, FONT_SMALL,
     COLOR_PRIMARY, COLOR_PRIMARY_HOVER, COLOR_PRIMARY_LIGHT, COLOR_CARD_DARK, COLOR_CARD_HOVER,
     COLOR_PANEL_DARK, COLOR_BORDER, COLOR_SUCCESS, COLOR_DANGER, COLOR_WARNING,
     COLOR_TEXT_PRIMARY, COLOR_TEXT_MUTED, COLOR_TEXT_ACCENT
 )
 from ui.clipboard import SecureClipboard
+from ui.flat_button import FlatCheckBox
 from ui.language_ui import LanguageMenu
 from ui.policy import (SCORE_LABELS, clipboard_choices, effective_auto_lock, effective_clipboard, lock_choices,
                        min_master_score)
@@ -109,6 +113,8 @@ class EntryDrawerView(ctk.CTkFrame):
 
         self._password_hidden = True
         self._custom_field_widgets: List[Dict[str, Any]] = []
+        self._embedded_gen: Optional["GeneratorDrawerView"] = None  # pełny generator w miejscu formularza („▾”)
+        self._hidden_form: List[Any] = []
 
         self._build_ui()
         if entry:
@@ -163,6 +169,9 @@ class EntryDrawerView(ctk.CTkFrame):
         self.eye_btn.pack(side="left", padx=(0, 5))
 
         ctk.CTkButton(pwd_box, text=_("⚡ Generuj"), width=80, fg_color=COLOR_PRIMARY, command=self._generate_inline_pwd).pack(side="left")
+        self.gen_more_btn = ctk.CTkButton(pwd_box, text="▾", width=28, fg_color=COLOR_PRIMARY,
+                                          command=self._show_generator)
+        self.gen_more_btn.pack(side="left", padx=(2, 0))
 
         # Pasek siły hasła
         self.strength_bar = ctk.CTkProgressBar(self.scroll, height=5)
@@ -258,10 +267,47 @@ class EntryDrawerView(ctk.CTkFrame):
             self._password_hidden = True
 
     def _generate_inline_pwd(self):
-        new_pwd = generate_password(length=20, avoid_ambiguous=True)
+        try:
+            new_pwd = generate_from_options(load_options())  # ustawienia z okna „Generator”
+        except ValueError:
+            self.strength_lbl.configure(text=_("Zaznacz co najmniej jedną grupę znaków"), text_color=COLOR_DANGER)
+            return
         self.pwd_entry.delete(0, "end")
         self.pwd_entry.insert(0, new_pwd)
         self._on_password_typed()
+
+    def _show_generator(self):
+        """Pełny generator w tym samym panelu – formularz tylko się chowa, wpisane dane zostają."""
+        if self._embedded_gen is not None:
+            return
+        self._hidden_form = [(w, w.pack_info()) for w in self.winfo_children() if w.winfo_manager() == "pack"]
+        for w, _info in self._hidden_form:
+            w.pack_forget()
+        self._embedded_gen = GeneratorDrawerView(self, on_use_password=self._use_generated, on_back=self._hide_generator)
+
+    def handle_escape(self) -> bool:
+        """Escape w panelu: z osadzonego generatora wraca do formularza (True), inaczej panel się zamyka (False)."""
+        if self._embedded_gen is None:
+            return False
+        self._hide_generator()
+        return True
+
+    def _hide_generator(self):
+        if self._embedded_gen is None:
+            return
+        self._embedded_gen.destroy()
+        self._embedded_gen = None
+        for w, info in self._hidden_form:
+            info.pop("in", None)
+            w.pack(**info)
+        self._hidden_form = []
+
+    def _use_generated(self, pwd: str):
+        if pwd:
+            self.pwd_entry.delete(0, "end")
+            self.pwd_entry.insert(0, pwd)
+            self._on_password_typed()
+        self._hide_generator()
 
     def _on_password_typed(self, event=None):
         pwd = self.pwd_entry.get()
@@ -612,24 +658,43 @@ class EntryDrawerView(ctk.CTkFrame):
 # 2. GENERATOR HASEŁ (GENERATOR DRAWER VIEW)
 # =====================================================================
 class GeneratorDrawerView(ctk.CTkFrame):
-    def __init__(self, parent, on_use_password: Optional[Callable[[str], None]] = None):
+    """
+    Generator haseł z opcjami jak w KeePassie. Ustawienia zapamiętuje core.generator_settings.
+    on_use_password – przycisk „Wstaw do wpisu”; on_back – przycisk „← Wróć” (generator osadzony w formularzu wpisu).
+    """
+
+    def __init__(self, parent, on_use_password: Optional[Callable[[str], None]] = None,
+                 on_back: Optional[Callable[[], None]] = None):
         super().__init__(parent, fg_color="transparent")
         self.pack(fill="both", expand=True)
         self.on_use_password = on_use_password
-        self._mode = "random"
+        self.on_back = on_back
+        self.use_btn = None
+        self.back_btn = None
 
+        self._saved = load_options()  # wartości części okna, której jeszcze nie zbudowano
+        self._mode = self._saved.mode
+        self._length = self._saved.length
+        self._built = set()
         self._build_ui()
         self._regenerate()
 
+    # ------------------------------------------------------------------ budowa okna
     def _build_ui(self):
         scroll = ctk.CTkScrollableFrame(self, fg_color="transparent")
         scroll.pack(fill="both", expand=True)
+
+        if self.on_back:
+            self.back_btn = ctk.CTkButton(scroll, text=_("← Wróć do wpisu"), width=140, anchor="w",
+                                          fg_color="transparent", hover_color=COLOR_CARD_HOVER,
+                                          text_color=COLOR_PRIMARY_LIGHT, command=self.on_back)
+            self.back_btn.pack(anchor="w", pady=(0, 8))
 
         # Pole wygenerowanego hasła
         out_frame = ctk.CTkFrame(scroll, fg_color=COLOR_CARD_DARK, corner_radius=10)
         out_frame.pack(fill="x", pady=(0, 15), ipady=6)
 
-        self.pwd_entry = ctk.CTkEntry(out_frame, font=("Consolas", 15, "bold"), justify="center", fg_color="transparent", border_width=0)
+        self.pwd_entry = ctk.CTkEntry(out_frame, font=(FONT_MONO, 15, "bold"), justify="center", fg_color="transparent", border_width=0)
         self.pwd_entry.pack(fill="x", padx=10, pady=(6, 4))
 
         self.s_bar = ctk.CTkProgressBar(out_frame, height=6)
@@ -637,6 +702,9 @@ class GeneratorDrawerView(ctk.CTkFrame):
 
         self.s_lbl = ctk.CTkLabel(out_frame, text="", font=FONT_SMALL, text_color=COLOR_TEXT_MUTED)
         self.s_lbl.pack(pady=(0, 6))
+
+        # Komunikat „zaznacz grupę” – widoczny tylko wtedy, gdy nie ma z czego losować
+        self.error_lbl = ctk.CTkLabel(out_frame, text="", font=FONT_SMALL, text_color=COLOR_DANGER)
 
         # Przyciski Kopiuj / Nowe / Użyj
         btn_box = layout_frame(scroll)
@@ -648,62 +716,185 @@ class GeneratorDrawerView(ctk.CTkFrame):
         ctk.CTkButton(btn_box, text=_("🔄 Nowe"), width=75, fg_color=COLOR_CARD_DARK, command=self._regenerate).pack(side="left", padx=4)
 
         if self.on_use_password:
-            ctk.CTkButton(btn_box, text=_("Wstaw do wpisu"), fg_color=COLOR_SUCCESS, command=lambda: self.on_use_password(self.pwd_entry.get())).pack(side="left", padx=(4, 0))
+            self.use_btn = ctk.CTkButton(btn_box, text=_("Wstaw do wpisu"), fg_color=COLOR_SUCCESS,
+                                         command=lambda: self.on_use_password(self.pwd_entry.get()))
+            self.use_btn.pack(side="left", padx=(4, 0))
 
         # Przełącznik trybu
         self._random_label = _("Losowe hasło")
-        self.mode_btn = ctk.CTkSegmentedButton(scroll, values=[self._random_label, _("Fraza (Passphrase)")], command=self._mode_change)
-        self.mode_btn.set(self._random_label)
+        self._passphrase_label = _("Fraza (Passphrase)")
+        self.mode_btn = ctk.CTkSegmentedButton(scroll, values=[self._random_label, self._passphrase_label], command=self._mode_change)
+        self.mode_btn.set(self._passphrase_label if self._mode == "passphrase" else self._random_label)
         self.mode_btn.pack(fill="x", pady=(0, 15))
 
-        # Opcje
-        self.opts_box = ctk.CTkFrame(scroll, fg_color=COLOR_CARD_DARK, corner_radius=10)
-        self.opts_box.pack(fill="x", ipady=8, padx=2)
+        holder = layout_frame(scroll)
+        holder.pack(fill="x")
+        # Opcje drugiego trybu powstają dopiero przy pierwszym przełączeniu – pola wyboru CTk są kosztowne,
+        # a panel ma się wysunąć bez opóźnienia
+        self.random_box = ctk.CTkFrame(holder, fg_color=COLOR_CARD_DARK, corner_radius=10)
+        self.phrase_box = ctk.CTkFrame(holder, fg_color=COLOR_CARD_DARK, corner_radius=10)
+        self._show_mode_box()
 
-        # Długość
-        lh = layout_frame(self.opts_box)
-        lh.pack(fill="x", padx=15, pady=(8, 2))
+    def _build_random_options(self, box, opts: GeneratorOptions):
+        self._built.add("random")
+        # Długość: pole z liczbą + suwak
+        lh = layout_frame(box)
+        lh.pack(fill="x", padx=15, pady=(12, 2))
         ctk.CTkLabel(lh, text=_("Długość hasła:"), font=FONT_BODY_BOLD).pack(side="left")
-        self.len_lbl = ctk.CTkLabel(lh, text="20", font=FONT_BODY_BOLD, text_color=COLOR_PRIMARY_LIGHT)
-        self.len_lbl.pack(side="right")
+        self.len_entry = ctk.CTkEntry(lh, width=60, justify="center")
+        self.len_entry.insert(0, str(self._length))
+        self.len_entry.pack(side="right")
+        self.len_entry.bind("<Return>", self._commit_length)
+        self.len_entry.bind("<FocusOut>", self._commit_length)
 
-        self.len_slider = ctk.CTkSlider(self.opts_box, from_=8, to=64, number_of_steps=56, command=self._on_slider)
-        self.len_slider.set(20)
-        self.len_slider.pack(fill="x", padx=15, pady=(0, 12))
+        self.len_slider = ctk.CTkSlider(box, from_=LENGTH_MIN, to=LENGTH_MAX,
+                                        number_of_steps=LENGTH_MAX - LENGTH_MIN, command=self._on_slider)
+        self.len_slider.set(self._length)
+        self.len_slider.pack(fill="x", padx=15, pady=(4, 12))
 
-        # Checkboxy
-        self.c_up = ctk.BooleanVar(value=True)
-        self.c_lo = ctk.BooleanVar(value=True)
-        self.c_dg = ctk.BooleanVar(value=True)
-        self.c_sy = ctk.BooleanVar(value=True)
-        self.c_am = ctk.BooleanVar(value=True)
+        labels = {
+            "upper": _("Wielkie litery (A, B, C…)"),
+            "lower": _("Małe litery (a, b, c…)"),
+            "digits": _("Cyfry (0, 1, 2…)"),
+            "minus": _("Minus (-)"),
+            "underline": _("Podkreślenie (_)"),
+            "space": _("Spacja ( )"),
+            "special": _("Znaki specjalne (!, $, %, &…)"),
+            "brackets": _("Nawiasy ([, ], {, }, (, ), <, >)"),
+            "latin1": _("Znaki Latin-1 (Ä, µ, ¶…)"),
+        }
+        self.group_vars: Dict[str, ctk.BooleanVar] = {}
+        for name in CHAR_GROUPS:
+            var = ctk.BooleanVar(value=getattr(opts, name))
+            self.group_vars[name] = var
+            FlatCheckBox(box, text=labels[name], variable=var, command=self._on_change).pack(anchor="w", padx=15, pady=3)
 
-        ctk.CTkCheckBox(self.opts_box, text=_("Wielkie litery (A-Z)"), variable=self.c_up, command=self._regenerate).pack(anchor="w", padx=15, pady=3)
-        ctk.CTkCheckBox(self.opts_box, text=_("Małe litery (a-z)"), variable=self.c_lo, command=self._regenerate).pack(anchor="w", padx=15, pady=3)
-        ctk.CTkCheckBox(self.opts_box, text=_("Cyfry (0-9)"), variable=self.c_dg, command=self._regenerate).pack(anchor="w", padx=15, pady=3)
-        ctk.CTkCheckBox(self.opts_box, text=_("Znaki specjalne (!@#$%^&*)"), variable=self.c_sy, command=self._regenerate).pack(anchor="w", padx=15, pady=3)
-        ctk.CTkCheckBox(self.opts_box, text=_("Unikaj mylących znaków (0, O, 1, l, I)"), variable=self.c_am, command=self._regenerate).pack(anchor="w", padx=15, pady=3)
+        self.ambiguous_var = ctk.BooleanVar(value=opts.avoid_ambiguous)
+        FlatCheckBox(box, text=_("Unikaj mylących znaków (0, O, 1, l, I)"), variable=self.ambiguous_var,
+                        command=self._on_change).pack(anchor="w", padx=15, pady=(3, 10))
+
+        ctk.CTkLabel(box, text=_("Dodaj też te znaki:"), font=FONT_BODY_BOLD).pack(anchor="w", padx=15, pady=(4, 2))
+        self.include_entry = ctk.CTkEntry(box)
+        self.include_entry.insert(0, opts.include)
+        self.include_entry.pack(fill="x", padx=15)
+        self.include_entry.bind("<KeyRelease>", self._on_change)
+
+        ctk.CTkLabel(box, text=_("Nigdy nie używaj tych znaków:"), font=FONT_BODY_BOLD).pack(anchor="w", padx=15, pady=(10, 2))
+        self.exclude_entry = ctk.CTkEntry(box)
+        self.exclude_entry.insert(0, opts.exclude)
+        self.exclude_entry.pack(fill="x", padx=15, pady=(0, 12))
+        self.exclude_entry.bind("<KeyRelease>", self._on_change)
+
+    def _build_phrase_options(self, box, opts: GeneratorOptions):
+        self._built.add("passphrase")
+        wh = layout_frame(box)
+        wh.pack(fill="x", padx=15, pady=(12, 2))
+        ctk.CTkLabel(wh, text=_("Liczba słów:"), font=FONT_BODY_BOLD).pack(side="left")
+        self.words_lbl = ctk.CTkLabel(wh, text=str(opts.words), font=FONT_BODY_BOLD, text_color=COLOR_PRIMARY_LIGHT)
+        self.words_lbl.pack(side="right")
+
+        self.words_slider = ctk.CTkSlider(box, from_=WORDS_MIN, to=WORDS_MAX,
+                                          number_of_steps=WORDS_MAX - WORDS_MIN, command=self._on_words)
+        self.words_slider.set(opts.words)
+        self.words_slider.pack(fill="x", padx=15, pady=(4, 12))
+
+        sh = layout_frame(box)
+        sh.pack(fill="x", padx=15, pady=(0, 8))
+        ctk.CTkLabel(sh, text=_("Separator:"), font=FONT_BODY_BOLD).pack(side="left")
+        self.separator_entry = ctk.CTkEntry(sh, width=60, justify="center")
+        self.separator_entry.insert(0, opts.separator)
+        self.separator_entry.pack(side="right")
+        self.separator_entry.bind("<KeyRelease>", self._on_change)
+
+        self.capitalize_var = ctk.BooleanVar(value=opts.capitalize)
+        FlatCheckBox(box, text=_("Wielkie pierwsze litery słów"), variable=self.capitalize_var,
+                        command=self._on_change).pack(anchor="w", padx=15, pady=3)
+        self.number_var = ctk.BooleanVar(value=opts.add_number)
+        FlatCheckBox(box, text=_("Dopisz liczbę"), variable=self.number_var,
+                        command=self._on_change).pack(anchor="w", padx=15, pady=(3, 12))
+
+    # ------------------------------------------------------------------ ustawienia
+    @property
+    def options(self) -> GeneratorOptions:
+        data = self._saved.to_dict()
+        data.update(mode=self._mode, length=self._length)
+        if "random" in self._built:
+            data.update({name: var.get() for name, var in self.group_vars.items()})
+            data.update(avoid_ambiguous=self.ambiguous_var.get(),
+                        include=self.include_entry.get(), exclude=self.exclude_entry.get())
+        if "passphrase" in self._built:
+            data.update(words=int(round(self.words_slider.get())), separator=self.separator_entry.get(),
+                        capitalize=self.capitalize_var.get(), add_number=self.number_var.get())
+        return GeneratorOptions.from_dict(data)
+
+    def _on_change(self, event=None):
+        opts = self.options
+        if "passphrase" in self._built and self.separator_entry.get() != opts.separator:
+            self.separator_entry.delete(0, "end")  # pole pokazuje separator, którego naprawdę użyto (maks. 5 znaków)
+            self.separator_entry.insert(0, opts.separator)
+        save_options(opts)
+        self._regenerate()
+
+    def _show_mode_box(self):
+        self.random_box.pack_forget()
+        self.phrase_box.pack_forget()
+        if self._mode == "passphrase":
+            box, build = self.phrase_box, self._build_phrase_options
+        else:
+            box, build = self.random_box, self._build_random_options
+        if self._mode not in self._built:
+            build(box, self._saved)
+        box.pack(fill="x", padx=2)
 
     def _mode_change(self, v):
-        self._mode = "random" if v == self._random_label else "passphrase"
-        self._regenerate()
+        self._mode = "passphrase" if v == self._passphrase_label else "random"
+        self._show_mode_box()
+        self._on_change()
+
+    def _set_length(self, value: int):
+        self._length = min(max(value, LENGTH_MIN), LENGTH_MAX)
+        self.len_slider.set(self._length)
+        self.len_entry.delete(0, "end")
+        self.len_entry.insert(0, str(self._length))
 
     def _on_slider(self, val):
-        self.len_lbl.configure(text=str(int(val)))
-        self._regenerate()
+        self._set_length(int(round(val)))
+        self._on_change()
+
+    def _commit_length(self, event=None):
+        try:
+            value = int(self.len_entry.get().strip())
+        except ValueError:
+            value = self._length  # „abc” lub puste pole – zostaje poprzednia długość
+        self._set_length(value)
+        self._on_change()
+
+    def _on_words(self, val):
+        self.words_lbl.configure(text=str(int(round(val))))
+        self._on_change()
+
+    # ------------------------------------------------------------------ generowanie
+    def _set_actions_enabled(self, enabled: bool):
+        state = "normal" if enabled else "disabled"
+        self.copy_btn.configure(state=state)
+        if self.use_btn is not None:
+            self.use_btn.configure(state=state)
 
     def _regenerate(self):
-        if self._mode == "random":
-            pwd = generate_password(
-                length=int(self.len_slider.get()),
-                use_upper=self.c_up.get(), use_lower=self.c_lo.get(),
-                use_digits=self.c_dg.get(), use_symbols=self.c_sy.get(),
-                avoid_ambiguous=self.c_am.get()
-            )
-        else:
-            pwd = generate_passphrase(word_count=5, separator="-", capitalize=True, include_number=True)
-
         self.pwd_entry.delete(0, "end")
+        try:
+            pwd = generate_from_options(self.options)
+        except ValueError:
+            self.error_lbl.configure(text=_("Zaznacz co najmniej jedną grupę znaków"))
+            self.error_lbl.pack(pady=(0, 6))
+            self.s_bar.set(0)
+            self.s_lbl.configure(text="")
+            self._set_actions_enabled(False)
+            return
+
+        self.error_lbl.configure(text="")
+        self.error_lbl.pack_forget()
+        self._set_actions_enabled(True)
         self.pwd_entry.insert(0, pwd)
 
         eval_res = evaluate_password_strength(pwd)
@@ -748,7 +939,7 @@ class AuditDrawerView(ctk.CTkFrame):
         inner = layout_frame(self.score_card)
         inner.pack(fill="x", padx=15, pady=8)
 
-        self.score_lbl = ctk.CTkLabel(inner, text="--", font=("Segoe UI", 32, "bold"), text_color=COLOR_SUCCESS)
+        self.score_lbl = ctk.CTkLabel(inner, text="--", font=(FONT_FAMILY, 32, "bold"), text_color=COLOR_SUCCESS)
         self.score_lbl.pack(side="left", padx=(0, 12))
 
         col = layout_frame(inner)
@@ -820,7 +1011,7 @@ class AuditDrawerView(ctk.CTkFrame):
             if report.total_entries == 0:
                 ctk.CTkLabel(card, text=_("Sejf jest pusty – dodaj wpisy, aby przeprowadzić audyt."), font=FONT_SUBTITLE, text_color=COLOR_TEXT_MUTED).pack(pady=4)
                 return
-            ctk.CTkLabel(card, text="🎉", font=("Segoe UI", 36)).pack()
+            ctk.CTkLabel(card, text="🎉", font=(FONT_FAMILY, 36)).pack()
             ctk.CTkLabel(card, text=_("Brak zagrożeń w Twoim sejfie!"), font=FONT_SUBTITLE, text_color=COLOR_SUCCESS).pack(pady=4)
             ctk.CTkLabel(card, text=_("Wszystkie hasła są silne, unikalne i bezpieczne."), font=FONT_SMALL, text_color=COLOR_TEXT_MUTED).pack()
             return

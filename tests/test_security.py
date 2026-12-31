@@ -54,10 +54,20 @@ class TestMasterPasswordPolicy(unittest.TestCase):
         self.assertTrue(allowed)
         self.assertEqual(msg, "")
 
-    def test_medium_master_requires_confirmation(self):
-        allowed, msg = check_master_password(generate_passphrase(word_count=4))
-        self.assertTrue(allowed)
+    def test_medium_master_rejected(self):
+        # 4 losowe słowa ≈ 52 bity („średnie”) – za mało na hasło główne
+        allowed, msg = check_master_password(generate_passphrase(word_count=4, include_number=False))
+        self.assertFalse(allowed)
         self.assertTrue(msg)
+
+    def test_five_word_passphrase_accepted(self):
+        allowed, msg = check_master_password(generate_passphrase(word_count=5))
+        self.assertTrue(allowed, msg)
+        self.assertEqual(msg, "")
+
+    def test_short_master_rejected_even_if_complex(self):
+        allowed, msg = check_master_password("Xq7#vR2!mK9")   # 11 znaków
+        self.assertFalse(allowed)
 
 
 class TestVaultHeaderHardening(unittest.TestCase):

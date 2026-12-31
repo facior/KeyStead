@@ -13,13 +13,11 @@ from core.storage import background_saver, load_vault, save_vault
 from core.vault import Vault, VaultEntry
 from ui.theme import COLOR_PRIMARY
 
-try:
+from tests.gui import has_display, require_screen_width
+
+HAS_DISPLAY = has_display()
+if HAS_DISPLAY:
     import customtkinter as ctk
-    _root_probe = ctk.CTk()
-    _root_probe.destroy()
-    HAS_DISPLAY = True
-except Exception:
-    HAS_DISPLAY = False
 
 PASSWORD = "haslo-testowe-123"
 
@@ -214,7 +212,9 @@ class TestMainViewSmoothness(unittest.TestCase):
         self.pump(0.05)
         midway = canvas.canvasy(0)
         self.pump(0.4)
-        self.assertGreater(canvas.canvasy(0), midway)  # animacja dojeżdża w kilku klatkach
+        limit = float(canvas.bbox("all")[3] - canvas.winfo_height())
+        if midway < limit:  # krótsza treść (inne czcionki systemu) może skończyć się już po pierwszych klatkach
+            self.assertGreater(canvas.canvasy(0), midway)  # animacja dojeżdża w kilku klatkach
         self.assertGreater(midway, 0)
         self.assertGreater(bar._start_value, 0)  # suwak nadąża za treścią
 
@@ -263,6 +263,7 @@ class TestMainViewSmoothness(unittest.TestCase):
         win.destroy()
 
     def test_flat_button_click_and_window_breakpoints(self):
+        require_screen_width(self, self.root)
         from ui.flat_button import FlatButton
         clicked = []
         btn = FlatButton(self.view.details_scroll, text="✏️ Edytuj", width=75, command=lambda: clicked.append(1))

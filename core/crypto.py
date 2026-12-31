@@ -17,7 +17,7 @@ CURRENT_VERSION = 1
 
 # Domyślne zalecane parametry Argon2id dla ochrony sejfu haseł (RFC 9106)
 DEFAULT_TIME_COST = 3       # Liczba iteracji
-DEFAULT_MEMORY_COST = 65536 # 64 MB RAM
+DEFAULT_MEMORY_COST = 262144 # 256 MB RAM (do wersji 2.1 – 64 MB; starsze klucze dostępu są odnawiane przy zapisie)
 DEFAULT_PARALLELISM = 4     # Liczba wątków
 SALT_LEN = 32               # 256-bitowa sól
 
@@ -406,6 +406,16 @@ class Keyring:
     def matches_password(self, password: str, keyfile: Optional[bytes]) -> bool:
         return self._marker is not None and _hmac.compare_digest(self._marker, self._password_marker(password, keyfile))
 
+    @property
+    def password_kdf_outdated(self) -> bool:
+        """Klucz dostępu „hasło” ma słabsze parametry Argon2id niż obecne domyślne (np. sejf z wersji z 64 MB)."""
+        slot = next((s for s in self.slots if s.get("type") == "password"), None)
+        kdf = (slot or {}).get("kdf") or {}
+        try:
+            return int(kdf.get("m", 0)) < DEFAULT_MEMORY_COST or int(kdf.get("t", 0)) < DEFAULT_TIME_COST
+        except (TypeError, ValueError):
+            return False
+
     @classmethod
     def new(cls, password: str, keyfile: Optional[bytes] = None) -> "Keyring":
         ring = cls(os.urandom(KEY_LEN), [])
@@ -613,10 +623,11 @@ def seal(plaintext: bytes, password: str, keyfile: Optional[bytes] = None,
          keyring: Optional[Keyring] = None) -> bytes:
     """
     Zaszyfrowanie sejfu. Bez pęku kluczy – format v1 (zgodny ze starszymi aplikacjami).
-    Z pękiem kluczy – format v2; jeśli hasło główne się zmieniło, klucz dostępu „hasło” jest odnawiany.
+    Z pękiem kluczy – format v2; jeśli hasło główne się zmieniło albo klucz dostępu „hasło” ma słabsze parametry
+    Argon2id niż obecne domyślne, klucz dostępu „hasło” jest odnawiany.
     """
     if keyring is None:
         return encrypt_payload(plaintext, password, keyfile)
-    if not keyring.matches_password(password, keyfile):
+    if not keyring.matches_password(password, keyfile) or keyring.password_kdf_outdated:
         keyring.set_password(password, keyfile)
     return keyring.encrypt(plaintext)

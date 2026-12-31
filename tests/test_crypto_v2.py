@@ -7,7 +7,7 @@ import json
 import struct
 import unittest
 
-from core.crypto import (InvalidPasswordOrCorruptDataError, InvalidVaultHeaderError, Keyring, MAGIC_HEADER,
+from core.crypto import (DEFAULT_MEMORY_COST, InvalidPasswordOrCorruptDataError, InvalidVaultHeaderError, Keyring, MAGIC_HEADER,
                          blob_version, decrypt_payload, encrypt_payload, generate_org_keypair, load_org_private_key,
                          org_key_id, parse_org_public_key, seal, unseal, unseal_with_org_key, unseal_with_recovery_code)
 
@@ -123,7 +123,8 @@ class TestTampering(unittest.TestCase):
 
     def test_weak_kdf_params_rejected(self):
         blob = self._blob()
-        weak = blob.replace(b'"m":65536', b'"m":8')
+        weak = blob.replace(b'"m":%d' % DEFAULT_MEMORY_COST, b'"m":8')
+        self.assertNotEqual(weak, blob)
         with self.assertRaises(InvalidVaultHeaderError):
             unseal(weak, "h-123456")
 
@@ -135,3 +136,39 @@ class TestTampering(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestKdfUpgrade(unittest.TestCase):
+    """Sejf z wersji z Argon2id 64 MB dostaje przy najbliższym zapisie klucz dostępu z obecnymi parametrami."""
+
+    def _legacy_blob(self, password="haslo-123", keyfile=None):
+        from unittest import mock
+        import core.crypto as c
+        with mock.patch.object(c, "DEFAULT_MEMORY_COST", 65536):
+            ring = Keyring.new(password, keyfile)
+            ring.add_recovery_code()
+            return seal(DATA, password, keyfile, ring)
+
+    @staticmethod
+    def _password_kdf(ring):
+        return next(s for s in ring.slots if s["type"] == "password")["kdf"]
+
+    def test_old_password_slot_is_upgraded_on_save(self):
+        _, ring = unseal(self._legacy_blob(keyfile=b"klucz"), "haslo-123", b"klucz")
+        self.assertEqual(self._password_kdf(ring)["m"], 65536)
+        self.assertTrue(ring.password_kdf_outdated)
+        dek = ring.dek
+        blob = seal(DATA, "haslo-123", b"klucz", ring)
+        plain, ring2 = unseal(blob, "haslo-123", b"klucz")
+        self.assertEqual(plain, DATA)
+        self.assertEqual(self._password_kdf(ring2)["m"], DEFAULT_MEMORY_COST)
+        self.assertFalse(ring2.password_kdf_outdated)
+        self.assertEqual(ring2.dek, dek)              # ten sam klucz danych – inne klucze dostępu bez zmian
+        self.assertTrue(ring2.has_recovery_code)
+
+    def test_current_slot_not_rewritten(self):
+        ring = Keyring.new("haslo-123")
+        self.assertFalse(ring.password_kdf_outdated)
+        before = json.dumps(ring.slots)
+        seal(DATA, "haslo-123", None, ring)
+        self.assertEqual(json.dumps(ring.slots), before)

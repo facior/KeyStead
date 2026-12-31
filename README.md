@@ -165,7 +165,10 @@ Coming later: passkeys (needs Windows 11).
 
 - **Zero-knowledge:** encryption and decryption happen only on your computer. A KeyStead Server stores encrypted
   vaults only.
-- **Key derivation:** Argon2id (RFC 9106): 64 MB of memory, 3 iterations, 4 threads, 256-bit salt.
+- **Key derivation:** Argon2id (RFC 9106): 256 MB of memory, 3 iterations, 4 threads, 256-bit salt. Vaults created
+  with older settings are upgraded automatically the next time they are saved.
+- **Master password:** at least 12 characters and rated "strong" (about 60 bits or more), for example a passphrase of
+  5 or more random words.
 - **Encryption:** AES-256-GCM with a random 96-bit nonce and a 128-bit authentication tag, which detects any
   tampering with the file.
 - **Protection against old-version replay:** each save carries a revision number inside the encrypted data, so

@@ -12,6 +12,7 @@ import os
 import re
 import secrets
 import string
+from dataclasses import asdict, dataclass, fields
 from functools import lru_cache
 from typing import Dict, Any, FrozenSet, List, Tuple
 
@@ -118,6 +119,117 @@ def generate_passphrase(
         chosen_words[idx] += num
 
     return separator.join(chosen_words)
+
+
+# --------------------------------------------------------------------- opcje generatora (okno „Generator”)
+
+LENGTH_MIN, LENGTH_MAX = 4, 128
+WORDS_MIN, WORDS_MAX = 3, 10
+SEPARATOR_MAX = 5
+MODES = ("random", "passphrase")
+
+# Grupy znaków jak w KeePassie; kolejność = kolejność pól wyboru w oknie
+CHAR_GROUPS: Dict[str, str] = {
+    "upper": UPPERCASE,
+    "lower": LOWERCASE,
+    "digits": DIGITS,
+    "minus": "-",
+    "underline": "_",
+    "space": " ",
+    "special": "!\"#$%&'*+,./:;=?@\\^`|~",
+    "brackets": "[]{}()<>",
+    "latin1": "".join(chr(c) for c in range(0xA1, 0x100) if c != 0xAD),  # bez miękkiego łącznika
+}
+
+
+def _printable(text: str) -> str:
+    """Tylko znaki drukowalne do U+FFFF (Tk nie pokaże dalszych)."""
+    return "".join(c for c in text if c.isprintable() and ord(c) <= 0xFFFF)
+
+
+def sanitize_extra_chars(text: str) -> str:
+    """Zbiór znaków wpisany przez użytkownika („dodaj” / „nigdy nie używaj”): drukowalne, bez powtórzeń."""
+    return "".join(dict.fromkeys(_printable(text)))
+
+
+@dataclass
+class GeneratorOptions:
+    mode: str = "random"
+    length: int = 20
+    upper: bool = True
+    lower: bool = True
+    digits: bool = True
+    minus: bool = False
+    underline: bool = False
+    space: bool = False
+    special: bool = True
+    brackets: bool = False
+    latin1: bool = False
+    avoid_ambiguous: bool = True
+    include: str = ""
+    exclude: str = ""
+    words: int = 5
+    separator: str = "-"
+    capitalize: bool = True
+    add_number: bool = True
+
+    def to_dict(self) -> Dict[str, Any]:
+        return asdict(self)
+
+    @classmethod
+    def from_dict(cls, data: Any) -> "GeneratorOptions":
+        """Odczyt z pliku ustawień – nigdy nie zgłasza wyjątku; złe lub brakujące pole = wartość domyślna."""
+        opts = cls()
+        if not isinstance(data, dict):
+            return opts
+        for f in fields(cls):
+            value = data.get(f.name)
+            if type(value) is not type(getattr(opts, f.name)):  # bool to nie int i odwrotnie
+                continue
+            setattr(opts, f.name, value)
+        if opts.mode not in MODES:
+            opts.mode = cls.mode
+        opts.length = min(max(opts.length, LENGTH_MIN), LENGTH_MAX)
+        opts.words = min(max(opts.words, WORDS_MIN), WORDS_MAX)
+        opts.include = sanitize_extra_chars(opts.include)
+        opts.exclude = sanitize_extra_chars(opts.exclude)
+        opts.separator = _printable(opts.separator)[:SEPARATOR_MAX]  # separator to tekst, nie zbiór – powtórzenia zostają
+        return opts
+
+
+def generate_from_options(opts: GeneratorOptions) -> str:
+    """
+    Hasło według ustawień z okna generatora. Każda zaznaczona (niepusta) grupa i własne znaki dają
+    co najmniej jeden znak. Gdy nie ma z czego losować – ValueError.
+    """
+    if opts.mode == "passphrase":
+        words = min(max(opts.words, WORDS_MIN), WORDS_MAX)
+        return generate_passphrase(word_count=words, separator=opts.separator,
+                                   capitalize=opts.capitalize, include_number=opts.add_number)
+
+    excluded = set(opts.exclude)
+    groups: List[List[str]] = []
+    for name, chars in CHAR_GROUPS.items():
+        if not getattr(opts, name):
+            continue
+        group = [c for c in chars if c not in excluded and not (opts.avoid_ambiguous and c in AMBIGUOUS)]
+        if group:
+            groups.append(group)
+    # Własne znaki wpisał użytkownik – „unikaj mylących” ich nie dotyczy
+    custom = [c for c in sanitize_extra_chars(opts.include) if c not in excluded]
+    if custom:
+        groups.append(custom)
+    if not groups:
+        raise ValueError("empty pool")
+
+    pool = list(dict.fromkeys(c for group in groups for c in group))
+    length = min(max(opts.length, LENGTH_MIN, len(groups)), LENGTH_MAX)
+    chars = [secrets.choice(group) for group in groups]
+    chars += [secrets.choice(pool) for __ in range(length - len(chars))]
+    for i in range(len(chars) - 1, 0, -1):
+        j = secrets.randbelow(i + 1)
+        chars[i], chars[j] = chars[j], chars[i]
+    return "".join(chars)
 
 
 # --------------------------------------------------------------------- ocena siły
@@ -314,26 +426,22 @@ def evaluate_password_strength(password: str) -> Dict[str, Any]:
     }
 
 
-MASTER_MIN_LENGTH = 10
+MASTER_MIN_LENGTH = 12
+MASTER_MIN_SCORE = 3   # „silne” (~60+ bitów) – plik sejfu może trafić w obce ręce i być łamany offline
 
 
 def check_master_password(password: str) -> Tuple[bool, str]:
     """
     Polityka hasła głównego. Zwraca (dozwolone, komunikat):
-    - (False, błąd)       – hasło zbyt słabe, nie wolno go użyć,
-    - (True, ostrzeżenie) – hasło średnie, warto potwierdzić świadomie,
-    - (True, "")          – hasło silne.
+    - (False, błąd) – hasło zbyt krótkie albo słabsze niż „silne”, nie wolno go użyć,
+    - (True, "")    – hasło silne.
+    Komunikat w (True, …) jest zachowany w sygnaturze dla zgodności z wywołującymi (zawsze pusty).
     """
     if len(password) < MASTER_MIN_LENGTH:
         return False, _("Hasło główne musi mieć co najmniej {n} znaków.", n=MASTER_MIN_LENGTH)
     res = evaluate_password_strength(password)
-    if res["score"] < 2:
+    if res["score"] < MASTER_MIN_SCORE:
         hint = " ".join(res["feedback"])
         return False, _("Hasło główne jest zbyt słabe ({label}, ~{bits} bitów). {hint}", label=res['label'],
                                bits=res['entropy'], hint=hint).strip()
-    if res["score"] == 2:
-        return True, (
-            _("Hasło główne ma średnią siłę (~{bits} bitów). Jeśli ktoś przechwyci plik sejfu, "
-              "będzie mógł próbować łamać je offline. Zalecamy frazę z 5-6 losowych słów.", bits=res['entropy'])
-        )
     return True, ""

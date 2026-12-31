@@ -20,13 +20,11 @@ from core.ssh_agent import AgentService
 from core.storage import background_saver, save_vault
 from core.vault import Vault, VaultEntry
 
-try:
+from tests.gui import has_display, require_screen_width
+
+HAS_DISPLAY = has_display()
+if HAS_DISPLAY:
     import customtkinter as ctk
-    _probe = ctk.CTk()
-    _probe.destroy()
-    HAS_DISPLAY = True
-except Exception:
-    HAS_DISPLAY = False
 
 PASSWORD = "haslo-testowe-123"
 OFFSCREEN = "+-4000+-4000"
@@ -289,6 +287,7 @@ class PluginsUiTests(unittest.TestCase):
             time.sleep(0.02)
         return False
 
+    @unittest.skipUnless(os.name == "nt", "agent SSH poza Windows – etap 3 przenoszenia na macOS i Linuksa")
     def test_ssh_key_card_and_agent_lifecycle(self):
         from core.ssh_agent import pageant_request
         key_text = ssh_keys.generate_ed25519("admin@srv")
@@ -396,6 +395,7 @@ class PluginsUiTests(unittest.TestCase):
         d.destroy()
 
     def test_link_button_in_local_vault(self):
+        require_screen_width(self, self.root)
         self.view._select_entry(self.plain.id)
         self.pump()
         self.assertIn("✉ Link", self.details_texts())  # widoczny także w sejfie lokalnym…

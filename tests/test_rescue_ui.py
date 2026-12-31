@@ -15,13 +15,11 @@ from core.storage import background_saver, save_vault
 from core.vault import Vault
 from tests.test_rescue import home_vault
 
-try:
+from tests.gui import has_display, require_screen_width
+
+HAS_DISPLAY = has_display()
+if HAS_DISPLAY:
     import customtkinter as ctk
-    _probe = ctk.CTk()
-    _probe.destroy()
-    HAS_DISPLAY = True
-except Exception:
-    HAS_DISPLAY = False
 
 PASSWORD = "haslo-testowe-123"
 OFFSCREEN = "+-4000+-4000"
@@ -88,6 +86,7 @@ class RescueUiTests(unittest.TestCase):
         return find(self.root, RescueDrawerView)[0]
 
     def test_toolbar_button_and_domino_map(self):
+        require_screen_width(self, self.root)
         self.assertIn("🚨 Ratunek", texts(self.view.actions_box))
         rv = self.open_center()
         shown = texts(rv)
