@@ -133,8 +133,8 @@ export async function refreshAll() {
 
 function navButton(label, ico, count, filter) {
   const active = view.filter.kind === filter.kind && view.filter.value === filter.value;
-  return h("button", { class: active ? "active" : "", onclick: () => { view.filter = filter; view.selected = null; renderNav(); refreshList(); } },
-    h("span", { class: "ico", text: ico }), h("span", { text: label }), count !== null ? h("span", { class: "count", text: count }) : null);
+  return h("button", { class: active ? "active" : "", title: label, onclick: () => { view.filter = filter; view.selected = null; renderNav(); refreshList(); } },
+    h("span", { class: "ico", text: ico }), h("span", { class: "label", text: label }), count !== null ? h("span", { class: "count", text: count }) : null);
 }
 
 function renderNav() {
@@ -147,7 +147,7 @@ function renderNav() {
     h("button", { onclick: async () => {
       const name = await promptBox(t("Nowa kategoria"), t("Nazwa kategorii:"), { yes: t("Dodaj") });
       if (name?.trim()) { await call("add_category", { name }); refreshAll(); }
-    } }, h("span", { class: "ico", text: "+" }), h("span", { text: t("Dodaj kategorię"), style: { color: "var(--muted)" } })),
+    } }, h("span", { class: "ico", text: "+" }), h("span", { class: "label", text: t("Dodaj kategorię"), style: { color: "var(--muted)" } })),
     o.tags.length ? h("h4", { text: t("Tagi") }) : null,
     o.tags.map(([tag, n]) => navButton(tag, "#", n, { kind: "tag", value: tag })),
     h("h4", { text: t("Inne") }),
