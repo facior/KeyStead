@@ -1,0 +1,4 @@
+﻿folder,favorite,type,name,notes,fields,reprompt,login_uri,login_username,login_password,login_totp
+Osobiste,1,1,GitHub,"Moje
+repozytoria",,0,https://github.com,octocat,Secr3tToken!,otpauth://totp/GitHub:octocat?secret=HXDMVJECJJWSRB3HWIZR4IFUGFTMXBOZ
+,0,1,,,,0,https://www.onet.pl,onet.pl, jan,haslo,

@@ -1,0 +1,4 @@
+target/
+node_modules/
+!keystead-core/tests/vectors/*.vault
+gen/

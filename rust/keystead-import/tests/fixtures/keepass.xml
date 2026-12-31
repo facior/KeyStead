@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<KeePassFile><Root><Group><Name>Root</Name>
+<Entry><String><Key>Title</Key><Value>Serwer</Value></String><String><Key>UserName</Key><Value>root</Value></String>
+<String><Key>Password</Key><Value>tajne</Value></String><String><Key>URL</Key><Value>ssh://srv</Value></String>
+<String><Key>otp</Key><Value>otpauth://totp/a?secret=JBSWY3DPEHPK3PXP</Value></String><String><Key>Port</Key><Value>22</Value></String>
+<String><Key>Puste</Key><Value/></String></Entry>
+<Entry><String><Key>Title</Key><Value>Drugi</Value></String><String><Key>TOTP Seed</Key><Value>jbsw y3dp</Value></String></Entry>
+</Group></Root></KeePassFile>
