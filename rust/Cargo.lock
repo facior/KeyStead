@@ -2372,7 +2372,7 @@ dependencies = [
 
 [[package]]
 name = "keystead-app"
-version = "3.0.0-alpha.1"
+version = "3.0.0"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -2397,7 +2397,7 @@ dependencies = [
 
 [[package]]
 name = "keystead-core"
-version = "3.0.0-alpha.1"
+version = "3.0.0"
 dependencies = [
  "aes",
  "aes-gcm",
@@ -2437,7 +2437,7 @@ dependencies = [
 
 [[package]]
 name = "keystead-import"
-version = "3.0.0-alpha.1"
+version = "3.0.0"
 dependencies = [
  "aes",
  "argon2",
@@ -2460,7 +2460,7 @@ dependencies = [
 
 [[package]]
 name = "keystead-sync"
-version = "3.0.0-alpha.1"
+version = "3.0.0"
 dependencies = [
  "base64 0.22.1",
  "chrono",
